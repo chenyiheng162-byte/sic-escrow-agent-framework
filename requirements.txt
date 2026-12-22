@@ -1,0 +1,4 @@
+agent-framework-core==1.29.0
+mcp>=2.2.0,<3
+pytest>=9,<10
+tenacity>=9,<10

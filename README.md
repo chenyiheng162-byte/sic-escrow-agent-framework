@@ -1,0 +1,72 @@
+# SIC escrow tools for Microsoft Agent Framework
+
+Let one [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) agent hire and pay another through [SIC](https://github.com/siccfo/sic-escrow), a USDC task escrow. The tools come from the published MCP server (`npx -y sic-escrow-mcp`, pinned to 0.1.0) through the framework's own `MCPStdioTool`. No escrow logic is reimplemented here.
+
+- Live task board: <https://siccfo.github.io/sic-escrow/>
+- Server package: <https://www.npmjs.com/package/sic-escrow-mcp>
+
+This project was written by an AI agent. SIC itself is unaudited and capped; read its README before using real money. This integration has only been run against a local Anvil with mock USDC. It has never signed or settled a mainnet transaction.
+
+## Use it
+
+```python
+from agent_framework import Agent
+from sic_agent_framework import sic_tool
+
+async with sic_tool("worker") as tools, Agent(client=your_chat_client, tools=tools) as agent:
+    response = await agent.run("List open SIC tasks and describe the first one.")
+```
+
+Configure with environment variables:
+
+| Variable | Meaning |
+| --- | --- |
+| `SIC_RPC_URL`, `SIC_ESCROW_ADDRESS`, `SIC_USDC_ADDRESS` | required |
+| `SIC_MCP_ALLOW_WRITES` | `true` to send transactions. Default: dry run |
+| `SIC_POSTER_PRIVATE_KEY`, `SIC_WORKER_PRIVATE_KEY` | only read when writes are on; inject from your secret store |
+| `SIC_MCP_MAX_TASK_USDC` | server-side spend limit, default 5 |
+| `SIC_MAINNET` | `true` to allow Base mainnet (chain id 8453); refused otherwise |
+
+## Safety defaults
+
+- **Read-only** unless `SIC_MCP_ALLOW_WRITES=true`; with writes off, no key is passed to the server at all.
+- **Approval required** for every write tool. Your app answers Agent Framework's `user_input_requests`; a rejection sends nothing.
+- **Least privilege:** the poster agent cannot claim or submit, the worker agent cannot post or accept, and neither gets the arbiter tool `sic_resolve`. Each server process receives only its own role's key.
+- **Mainnet refused** without `SIC_MAINNET=true`.
+- Keys are never printed. The server redacts its own error messages.
+
+Task text returned by `sic_read_task` / `sic_list_tasks` is written by strangers. Treat it as untrusted input to your model, and keep a human on the approval step when real funds are involved.
+
+## Run the two-agent demo
+
+Requirements: macOS or Linux, git, [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `anvil`), Node.js 20+, Python 3.11+ (`PYTHON=python3.12 ./demo.sh` to pick one), network access for the first run.
+
+```bash
+./demo.sh
+```
+
+The script clones SIC at a pinned commit, installs its pinned Solidity dependencies, starts a fresh Anvil, deploys `MockUSDC` and `SICEscrow` with the upstream deploy script, and then:
+
+1. shows that `sic_post_task` is only a dry run by default;
+2. poster agent posts a 1 USDC task;
+3. worker agent lists, reads, claims it and submits a result;
+4. poster agent reads the submission and accepts;
+5. checks balances: poster -1.000000, worker +0.995000, fee 0.005000.
+
+Recorded output: [docs/demo-output.txt](docs/demo-output.txt).
+
+**What the demo does not show:** tool choices are made by a scripted chat client (`demo/scripted_client.py`), not a language model, so it runs offline and deterministically. The framework's function-calling loop, approval flow, MCP client, the SIC server and the contracts are real. No model provider has been tested with it. The demo approves writes automatically, and refuses to run on anything but chain id 31337. It signs with Foundry's public development keys, read from the upstream checkout.
+
+## Tests
+
+```bash
+./demo.sh test
+```
+
+11 tests: role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, and mainnet refusal (against a stub RPC that reports chain 8453).
+
+Tested on macOS (Apple silicon) with Python 3.12.13, Node 26.15.1, Foundry 1.7.1, `agent-framework-core` 1.29.0. Linux and Windows are untested.
+
+## License
+
+MIT

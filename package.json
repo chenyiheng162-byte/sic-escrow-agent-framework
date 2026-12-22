@@ -1,0 +1,6 @@
+{
+  "name": "sic-escrow-agent-framework",
+  "private": true,
+  "license": "MIT",
+  "dependencies": { "sic-escrow-mcp": "0.1.0" }
+}
