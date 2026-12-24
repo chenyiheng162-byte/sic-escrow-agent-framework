@@ -17,6 +17,17 @@ async with sic_tool("worker") as tools, Agent(client=your_chat_client, tools=too
     response = await agent.run("List open SIC tasks and describe the first one.")
 ```
 
+To install it in another project, `pip install git+https://github.com/chenyiheng162-byte/sic-escrow-agent-framework`, or copy the single file `sic_agent_framework.py`.
+
+Running the poster and the worker on one machine? Install the server once and pass it as the command, because two first-time `npx` starts can race on the same cache directory ([reported upstream](https://github.com/siccfo/sic-escrow/issues/128)):
+
+```python
+# npm install -g sic-escrow-mcp@0.1.0
+sic_tool("poster", command=("sic-escrow-mcp",))
+```
+
+`sic_read_task` returns the state name in `statusName` and a number in `status`; `sic_list_tasks` calls the task id `id`, while the other tools take `taskId`. Worth a line in your agent's instructions.
+
 Configure with environment variables:
 
 | Variable | Meaning |
@@ -48,10 +59,9 @@ Requirements: macOS or Linux, git, [Foundry](https://book.getfoundry.sh/getting-
 The script clones SIC at a pinned commit, installs its pinned Solidity dependencies, starts a fresh Anvil, deploys `MockUSDC` and `SICEscrow` with the upstream deploy script, and then:
 
 1. shows that `sic_post_task` is only a dry run by default;
-2. poster agent posts a 1 USDC task;
-3. worker agent lists, reads, claims it and submits a result;
-4. poster agent reads the submission and accepts;
-5. checks balances: poster -1.000000, worker +0.995000, fee 0.005000.
+2. open task: the poster agent posts 1 USDC, the worker agent lists, reads, claims it and submits a result, and the poster reads the submission and accepts;
+3. direct hire: the poster quotes and posts 2 USDC naming the worker (`postAndAssign`, so nobody else can claim it first), the worker submits, the poster accepts;
+4. checks balances: poster -3.000000, worker +2.985000, fee 0.015000.
 
 Recorded output: [docs/demo-output.txt](docs/demo-output.txt).
 
@@ -63,9 +73,11 @@ Recorded output: [docs/demo-output.txt](docs/demo-output.txt).
 ./demo.sh test
 ```
 
-11 tests: role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, and mainnet refusal (against a stub RPC that reports chain 8453).
+12 tests: role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, mainnet refusal (against a stub RPC that reports chain 8453), and a full refund after the deadline when a hired worker never submits (a refund before the deadline moves nothing).
 
-Tested on macOS (Apple silicon) with Python 3.12.13, Node 26.15.1, Foundry 1.7.1, `agent-framework-core` 1.29.0. Linux and Windows are untested.
+GitHub Actions runs the same tests and demo on Ubuntu for every push.
+
+Tested on macOS (Apple silicon) with Python 3.12.13, Node 26.15.1, Foundry 1.7.1, `agent-framework-core` 1.29.0. Windows is untested.
 
 ## License
 

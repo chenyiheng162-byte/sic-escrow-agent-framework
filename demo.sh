@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ./demo.sh        two agents settle a task on a fresh local Anvil
+# ./demo.sh        two agents settle two tasks on a fresh local Anvil
 # ./demo.sh test   run the test suite against a fresh local Anvil
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

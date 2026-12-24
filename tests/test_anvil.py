@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "demo")]
 
 from agent_framework import Agent  # noqa: E402
 
-from demo import COMMAND, anvil_accounts  # noqa: E402
+from demo import COMMAND, anvil_accounts, usdc_balance  # noqa: E402
 from scripted_client import ScriptedChatClient, call_tool  # noqa: E402
 from sic_agent_framework import READ_TOOLS, WRITE_TOOLS, chain_id, sic_tool  # noqa: E402
 
@@ -103,3 +104,32 @@ def test_key_never_appears_in_tool_output():
 
     text = asyncio.run(with_poster(env(True), body))
     assert key not in text and key[2:] not in text
+
+
+def advance_time(rpc_url: str, seconds: int) -> None:
+    for method, params in (("evm_increaseTime", [seconds]), ("evm_mine", [])):
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+        request = urllib.request.Request(rpc_url, body, {"content-type": "application/json"})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            assert "error" not in json.load(response)
+
+
+def test_poster_is_refunded_in_full_when_the_hired_worker_never_submits():
+    environment = env(True)
+    poster, worker = anvil_accounts()["poster"][0], anvil_accounts()["worker"][0]
+
+    async def body(tools, call):
+        start = usdc_balance(environment, poster)
+        posted, _ = await call("sic_post_task", {**POST, "worker": worker})
+        locked = usdc_balance(environment, poster)
+        early, _ = await call("sic_refund", {"taskId": posted["taskId"]})
+        still_locked = usdc_balance(environment, poster)
+        advance_time(environment["SIC_RPC_URL"], 3601)
+        await call("sic_refund", {"taskId": posted["taskId"]})
+        task, _ = await call("sic_read_task", {"taskId": posted["taskId"]})
+        return start, locked, early, still_locked, usdc_balance(environment, poster), task
+
+    start, locked, early, still_locked, end, task = asyncio.run(with_poster(environment, body))
+    assert locked == still_locked == start - 1_000_000
+    assert not (isinstance(early, dict) and early.get("tx"))
+    assert end == start and task["statusName"] == "Refunded"

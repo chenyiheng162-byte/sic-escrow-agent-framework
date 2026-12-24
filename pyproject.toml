@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sic-escrow-agent-framework"
+version = "0.1.0"
+description = "SIC escrow tools for Microsoft Agent Framework"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["agent-framework-core>=1.29,<2", "mcp>=2.2.0,<3"]
+
+[tool.setuptools]
+py-modules = ["sic_agent_framework"]

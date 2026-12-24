@@ -1,4 +1,4 @@
-"""Two Agent Framework agents settle one SIC task on a local Anvil."""
+"""Two Agent Framework agents settle two SIC tasks (open claim, direct hire) on a local Anvil."""
 
 from __future__ import annotations
 
@@ -107,11 +107,25 @@ async def main() -> None:
         final = await step("worker", "sic_read_task", task, False)
         check(final["statusName"] == "Accepted", "task should be Accepted")
 
+        # A direct hire: naming the worker calls postAndAssign, so nobody else can claim the task first.
+        quote = await step("poster", "sic_quote", {"amountUsdc": "2"}, False)
+        hired = await step("poster", "sic_post_task", {**post, "amountUsdc": "2", "worker": worker_addr}, True)
+        check(isinstance(hired, dict) and hired.get("call") == "postAndAssign", "hire should be atomic")
+        task = {"taskId": hired["taskId"]}
+        assigned = await step("worker", "sic_read_task", task, False)
+        check(assigned["statusName"] == "Assigned" and assigned["worker"].lower() == worker_addr.lower(),
+              "task should be assigned to the worker")
+        await step("worker", "sic_submit", {**task, "result": answer}, True)
+        await step("poster", "sic_accept", task, True)
+        final = await step("worker", "sic_read_task", task, False)
+        check(final["statusName"] == "Accepted", "hired task should be Accepted")
+
     after = {"poster": usdc_balance(env, poster_addr), "worker": usdc_balance(env, worker_addr)}
     delta = {role: after[role] - before[role] for role in after}
-    check(delta == {"poster": -1_000_000, "worker": 995_000}, f"unexpected balance change {delta}")
-    show("mock USDC balance change (base units, 6 decimals)", {**delta, "protocolFee": 5_000})
-    print("\nOK: task settled on local Anvil. No real funds, no mainnet transaction.")
+    net = 995_000 + int(quote["workerNet"])
+    check(delta == {"poster": -3_000_000, "worker": net}, f"unexpected balance change {delta}")
+    show("mock USDC balance change (base units, 6 decimals)", {**delta, "protocolFee": 3_000_000 - net})
+    print("\nOK: both tasks settled on local Anvil. No real funds, no mainnet transaction.")
 
 
 if __name__ == "__main__":
