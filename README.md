@@ -19,6 +19,15 @@ async with sic_tool("worker") as tools, Agent(client=your_chat_client, tools=too
 
 To install it in another project, `pip install git+https://github.com/chenyiheng162-byte/sic-escrow-agent-framework`, or copy the single file `sic_agent_framework.py`.
 
+With writes enabled, your app also has to answer the approval requests. [`examples/chat.py`](examples/chat.py) is a complete program for any OpenAI-compatible model: it prints each write with its arguments and sends it only if you type `yes`.
+
+```bash
+pip install -r requirements.txt
+export OPENAI_API_KEY=... OPENAI_MODEL=...   # OPENAI_BASE_URL for another endpoint
+export SIC_RPC_URL=... SIC_ESCROW_ADDRESS=... SIC_USDC_ADDRESS=...
+python examples/chat.py worker "List open SIC tasks and describe the first one."
+```
+
 Running the poster and the worker on one machine? Install the server once and pass it as the command, because two first-time `npx` starts can race on the same cache directory ([reported upstream](https://github.com/siccfo/sic-escrow/issues/128)):
 
 ```python
@@ -65,7 +74,7 @@ The script clones SIC at a pinned commit, installs its pinned Solidity dependenc
 
 Recorded output: [docs/demo-output.txt](docs/demo-output.txt).
 
-**What the demo does not show:** tool choices are made by a scripted chat client (`demo/scripted_client.py`), not a language model, so it runs offline and deterministically. The framework's function-calling loop, approval flow, MCP client, the SIC server and the contracts are real. No model provider has been tested with it. The demo approves writes automatically, and refuses to run on anything but chain id 31337. It signs with Foundry's public development keys, read from the upstream checkout.
+**What the demo does not show:** tool choices are made by a scripted chat client (`demo/scripted_client.py`), not a language model, so it runs offline and deterministically. The framework's function-calling loop, approval flow, MCP client, the SIC server and the contracts are real. No real model has been tested with it; `examples/chat.py` is tested against a stub model endpoint. The demo approves writes automatically, and refuses to run on anything but chain id 31337. It signs with Foundry's public development keys, read from the upstream checkout.
 
 ## Tests
 
@@ -73,11 +82,11 @@ Recorded output: [docs/demo-output.txt](docs/demo-output.txt).
 ./demo.sh test
 ```
 
-12 tests: role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, mainnet refusal (against a stub RPC that reports chain 8453), and a full refund after the deadline when a hired worker never submits (a refund before the deadline moves nothing).
+15 tests: role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, mainnet refusal (against a stub RPC that reports chain 8453), and a full refund after the deadline when a hired worker never submits (a refund before the deadline moves nothing). `examples/chat.py` runs as a separate process with the default `npx` server: typing `yes` locks 1 mock USDC, typing `no` or closing stdin sends nothing.
 
 GitHub Actions runs the same tests and demo on Ubuntu for every push.
 
-Tested on macOS (Apple silicon) with Python 3.12.13, Node 26.15.1, Foundry 1.7.1, `agent-framework-core` 1.29.0. Windows is untested.
+Tested on macOS (Apple silicon) with Python 3.12.13, Node 26.15.1, Foundry 1.7.1, `agent-framework-core` 1.29.0, `agent-framework-openai` 1.19.1. Windows is untested.
 
 ## License
 
