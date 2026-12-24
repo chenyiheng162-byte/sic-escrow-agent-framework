@@ -106,15 +106,29 @@ def test_key_never_appears_in_tool_output():
     assert key not in text and key[2:] not in text
 
 
+def rpc(url: str, method: str, params: list):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    with urllib.request.urlopen(urllib.request.Request(url, body, {"content-type": "application/json"}), timeout=15) as response:
+        reply = json.load(response)
+    assert "error" not in reply, reply
+    return reply["result"]
+
+
+@pytest.fixture
+def restored_chain():
+    """Puts state and clock back, so tests that run later can use relative deadlines."""
+    url = os.environ["SIC_RPC_URL"]
+    snapshot = rpc(url, "evm_snapshot", [])
+    yield
+    assert rpc(url, "evm_revert", [snapshot]) is True
+
+
 def advance_time(rpc_url: str, seconds: int) -> None:
-    for method, params in (("evm_increaseTime", [seconds]), ("evm_mine", [])):
-        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
-        request = urllib.request.Request(rpc_url, body, {"content-type": "application/json"})
-        with urllib.request.urlopen(request, timeout=15) as response:
-            assert "error" not in json.load(response)
+    rpc(rpc_url, "evm_increaseTime", [seconds])
+    rpc(rpc_url, "evm_mine", [])
 
 
-def test_poster_is_refunded_in_full_when_the_hired_worker_never_submits():
+def test_poster_is_refunded_in_full_when_the_hired_worker_never_submits(restored_chain):
     environment = env(True)
     poster, worker = anvil_accounts()["poster"][0], anvil_accounts()["worker"][0]
 
