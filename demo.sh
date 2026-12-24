@@ -25,7 +25,7 @@ git -C .upstream checkout -q "$UPSTREAM_COMMIT"
 
 [[ -d node_modules ]] || npm ci --ignore-scripts --no-audit --no-fund
 [[ -d .venv ]] || "$PYTHON" -m venv .venv
-.venv/bin/python -m pip install -q --only-binary=:all: -r requirements.txt
+.venv/bin/python -m pip install -q --disable-pip-version-check --only-binary=:all: -r requirements.txt
 
 LOG="$(mktemp -d)"
 ANVIL_PID=""

@@ -1,6 +1,5 @@
 
-added 110 packages in 3s
-Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa3  SICEscrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+Anvil http://127.0.0.1:18745  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa3  SICEscrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
 
 == default mode: sic_post_task is a dry run
 {
@@ -19,7 +18,7 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
   "worker": null,
   "amount": "1000000",
   "amountUsdc": "1.000000",
-  "deadlineUnixSeconds": "1797957712",
+  "deadlineUnixSeconds": "1798077314",
   "fee": "5000",
   "feeUsdc": "0.005000",
   "workerNet": "995000",
@@ -27,7 +26,7 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
   "needsApproval": true,
   "signerBalance": "10000000000",
   "taskId": "1",
-  "tx": "0x4d58e3cd40535c4ce5e21447a730b8496141691a2c31945408c1176313ba5db0"
+  "tx": "0x29742ed36447feeb62f411668769d0b537d53672007b34197a93c63eadc391f9"
 }
 
 == worker: sic_list_tasks
@@ -39,7 +38,7 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
     "amountUsdc": "1.000000",
     "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
     "worker": "0x0000000000000000000000000000000000000000",
-    "deadlineUnixSeconds": "1797957712"
+    "deadlineUnixSeconds": "1798077314"
   }
 ]
 
@@ -49,8 +48,8 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
   "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
   "worker": "0x0000000000000000000000000000000000000000",
   "amount": "1000000",
-  "deadline": "1797957712",
-  "postedAt": "1797954112",
+  "deadline": "1798077314",
+  "postedAt": "1798073714",
   "submittedAt": "0",
   "feeBpsSnapshot": 50,
   "status": 1,
@@ -65,7 +64,7 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
 {
   "dryRun": false,
   "taskId": "1",
-  "tx": "0x7930100668241927e5de21f77039d808c8392e09f0dd03f52048cd1e8c9c68e3",
+  "tx": "0x970e15f76dd30baca5e74a9e3bafd9a5de57db4e0e7486a4cbca4647ff56d3bc",
   "status": "Assigned",
   "amount": "1000000"
 }
@@ -75,7 +74,7 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
   "dryRun": false,
   "taskId": "1",
   "result": "Escrow locks payment up front, so the worker knows it exists and the poster releases it on delivery.",
-  "tx": "0x25975016a8da118c1bb571da9cb9e4f1556cbd862d191a748d8d6a6bbce4e9cd",
+  "tx": "0x01b0db2fd9e81fe49e930965f2c33b2411b092c652518ffd0db728d6e269dc60",
   "status": "Submitted",
   "amount": "1000000"
 }
@@ -86,9 +85,9 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
   "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
   "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
   "amount": "1000000",
-  "deadline": "1797957712",
-  "postedAt": "1797954112",
-  "submittedAt": "1797954112",
+  "deadline": "1798077314",
+  "postedAt": "1798073714",
+  "submittedAt": "1798073714",
   "feeBpsSnapshot": 50,
   "status": 3,
   "statusName": "Submitted",
@@ -102,7 +101,7 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
 {
   "dryRun": false,
   "taskId": "1",
-  "tx": "0xe4f41f44b17215120f4605b3fecacf4819db9f02b87cdeaa37873a963c042a0f",
+  "tx": "0xa0a15219dda207d1c391691dc556214e4144bc6304da19bb8a672d25d3609c97",
   "status": "Accepted",
   "amount": "0"
 }
@@ -113,9 +112,98 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
   "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
   "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
   "amount": "0",
-  "deadline": "1797957712",
-  "postedAt": "1797954112",
-  "submittedAt": "1797954112",
+  "deadline": "1798077314",
+  "postedAt": "1798073714",
+  "submittedAt": "1798073714",
+  "feeBpsSnapshot": 50,
+  "status": 5,
+  "statusName": "Accepted",
+  "specHash": "0x78d2fed40794ef9d2a9afdd9234e7d2ee6ab451e2ba6af487c7d996af438fd31",
+  "resultHash": "0x4594838aa88eced63739648a3f29c65d7b6e30c7342dfe235d2968e370ab37bd",
+  "disputeReasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "amountUsdc": "0.000000"
+}
+
+== poster: sic_quote
+{
+  "amount": "2000000",
+  "amountUsdc": "2.000000",
+  "symbol": "USDC",
+  "feeBps": 50,
+  "fee": "10000",
+  "feeUsdc": "0.010000",
+  "workerNet": "1990000",
+  "workerNetUsdc": "1.990000",
+  "withinSpendLimit": true,
+  "withinTaskCap": true
+}
+
+== poster: sic_post_task (approved; local chain)
+{
+  "dryRun": false,
+  "wouldCall": "postAndAssign",
+  "call": "postAndAssign",
+  "spec": "Summarise in one sentence why escrow helps two agents that do not trust each other.",
+  "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+  "amount": "2000000",
+  "amountUsdc": "2.000000",
+  "deadlineUnixSeconds": "1798077315",
+  "fee": "10000",
+  "feeUsdc": "0.010000",
+  "workerNet": "1990000",
+  "workerNetUsdc": "1.990000",
+  "needsApproval": true,
+  "signerBalance": "9999000000",
+  "taskId": "2",
+  "tx": "0x70046cef02766afc3e7264809ef67f7b7d49de559813900818b1251568707785"
+}
+
+== worker: sic_read_task
+{
+  "id": "2",
+  "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+  "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+  "amount": "2000000",
+  "deadline": "1798077315",
+  "postedAt": "1798073715",
+  "submittedAt": "0",
+  "feeBpsSnapshot": 50,
+  "status": 2,
+  "statusName": "Assigned",
+  "specHash": "0x78d2fed40794ef9d2a9afdd9234e7d2ee6ab451e2ba6af487c7d996af438fd31",
+  "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "disputeReasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "amountUsdc": "2.000000"
+}
+
+== worker: sic_submit (approved; local chain)
+{
+  "dryRun": false,
+  "taskId": "2",
+  "result": "Escrow locks payment up front, so the worker knows it exists and the poster releases it on delivery.",
+  "tx": "0xcd8542e45d2277dbe827be5c5daf6b878b936950011909c779ccd40722f1b2b9",
+  "status": "Submitted",
+  "amount": "2000000"
+}
+
+== poster: sic_accept (approved; local chain)
+{
+  "dryRun": false,
+  "taskId": "2",
+  "tx": "0x927d33b79e9aed12c930e1499a3d601cd423b81b1d9a4cfb11b3fa3351c4015b",
+  "status": "Accepted",
+  "amount": "0"
+}
+
+== worker: sic_read_task
+{
+  "id": "2",
+  "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+  "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+  "amount": "0",
+  "deadline": "1798077315",
+  "postedAt": "1798073715",
+  "submittedAt": "1798073715",
   "feeBpsSnapshot": 50,
   "status": 5,
   "statusName": "Accepted",
@@ -127,9 +215,9 @@ Anvil http://127.0.0.1:18545  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa
 
 == mock USDC balance change (base units, 6 decimals)
 {
-  "poster": -1000000,
-  "worker": 995000,
-  "protocolFee": 5000
+  "poster": -3000000,
+  "worker": 2985000,
+  "protocolFee": 15000
 }
 
-OK: task settled on local Anvil. No real funds, no mainnet transaction.
+OK: both tasks settled on local Anvil. No real funds, no mainnet transaction.
