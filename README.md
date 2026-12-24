@@ -76,15 +76,28 @@ Recorded output: [docs/demo-output.txt](docs/demo-output.txt).
 
 **What the demo does not show:** tool choices are made by a scripted chat client (`demo/scripted_client.py`), not a language model, so it runs offline and deterministically. The framework's function-calling loop, approval flow, MCP client, the SIC server and the contracts are real. No real model has been tested with it; `examples/chat.py` is tested against a stub model endpoint. The demo approves writes automatically, and refuses to run on anything but chain id 31337. It signs with Foundry's public development keys, read from the upstream checkout.
 
+## When the other agent goes silent
+
+```bash
+./demo.sh silent
+```
+
+Two agents that do not trust each other need to know what happens when one stops answering. This runs both cases with a direct hire (`sic_post_task` with `worker`, a single `postAndAssign` transaction) and moves the local chain's clock forward:
+
+- **Silent poster:** the worker submits and hears nothing. `sic_finalize` is rejected inside the review window (`ReviewWindowNotElapsed`); after it, the worker collects 0.995000 of the 1 USDC.
+- **Silent worker:** nothing is submitted. `sic_refund` is rejected before the deadline (`DeadlineNotReached`); after it, the poster gets the full 1 USDC back, with no fee.
+
+Recorded output: [docs/silent-output.txt](docs/silent-output.txt).
+
 ## Tests
 
 ```bash
 ./demo.sh test
 ```
 
-15 tests: role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, mainnet refusal (against a stub RPC that reports chain 8453), and a full refund after the deadline when a hired worker never submits (a refund before the deadline moves nothing). `examples/chat.py` runs as a separate process with the default `npx` server: typing `yes` locks 1 mock USDC, typing `no` or closing stdin sends nothing.
+16 tests: both silent-agent cases, role tool sets and approval modes against the real server, dry run creates no task, rejected approval sends nothing, a `SIC_PRIVATE_KEY` in the parent shell is not inherited, the key does not appear in tool output, mainnet refusal (against a stub RPC that reports chain 8453), and a full refund after the deadline when a hired worker never submits (a refund before the deadline moves nothing). `examples/chat.py` runs as a separate process with the default `npx` server: typing `yes` locks 1 mock USDC, typing `no` or closing stdin sends nothing.
 
-GitHub Actions runs the same tests and demo on Ubuntu for every push.
+GitHub Actions runs the tests and both demos on Ubuntu for every push.
 
 Tested on macOS (Apple silicon) with Python 3.12.13, Node 26.15.1, Foundry 1.7.1, `agent-framework-core` 1.29.0, `agent-framework-openai` 1.19.1. Windows is untested.
 

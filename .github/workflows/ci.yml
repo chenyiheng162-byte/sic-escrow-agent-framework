@@ -23,3 +23,5 @@ jobs:
         run: ./demo.sh test
       - name: Two-agent demo
         run: ./demo.sh
+      - name: One agent goes silent
+        run: ./demo.sh silent

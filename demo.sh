@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # ./demo.sh        two agents settle two tasks on a fresh local Anvil
+# ./demo.sh silent the poster, then the worker, stops responding
 # ./demo.sh test   run the test suite against a fresh local Anvil
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -46,8 +47,9 @@ done
 
 # Foundry's published development key #0, read from the upstream demo script. Local Anvil only.
 DEPLOY_KEY="$(sed -n 's/^ANVIL_DEPLOYER_KEY="\(0x[0-9a-f]*\)"$/\1/p' .upstream/script/demo.sh)"
+# --slow: sent in one burst, later transactions can stay queued in Anvil and forge then waits forever.
 (cd .upstream && PRIVATE_KEY="$DEPLOY_KEY" forge script script/DeployLocal.s.sol:DeployLocal \
-  --rpc-url "$RPC" --broadcast --non-interactive) >"$LOG/deploy.log" 2>&1 || { cat "$LOG/deploy.log" >&2; exit 1; }
+  --rpc-url "$RPC" --broadcast --slow --non-interactive) >"$LOG/deploy.log" 2>&1 || { cat "$LOG/deploy.log" >&2; exit 1; }
 export SIC_RPC_URL="$RPC"
 export SIC_USDC_ADDRESS="$(awk '$1=="USDC"{print $2}' "$LOG/deploy.log" | head -1)"
 export SIC_ESCROW_ADDRESS="$(awk '$1=="ESCROW"{print $2}' "$LOG/deploy.log" | head -1)"
@@ -57,6 +59,7 @@ echo "Anvil ${RPC}  MockUSDC ${SIC_USDC_ADDRESS}  SICEscrow ${SIC_ESCROW_ADDRESS
 
 case "$MODE" in
   demo) .venv/bin/python demo/demo.py ;;
+  silent) .venv/bin/python demo/silent.py ;;
   test) .venv/bin/python -m pytest -v -p no:cacheprovider tests ;;
-  *) echo "usage: ./demo.sh [test]" >&2; exit 2 ;;
+  *) echo "usage: ./demo.sh [silent|test]" >&2; exit 2 ;;
 esac

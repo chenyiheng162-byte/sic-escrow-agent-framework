@@ -1,0 +1,38 @@
+Anvil http://127.0.0.1:18761  MockUSDC 0x5FbDB2315678afecb367f032d93F642f64180aa3  SICEscrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+== A. poster silent: worker calls sic_finalize inside the review window
+"Error: Function failed."
+
+== A. review window over (259200 s): worker calls sic_finalize
+{
+  "dryRun": false,
+  "taskId": "1",
+  "tx": "0xb4c29615d0240d17ba3fe3fe6922881d0aa3c4f2efbfd7681989224f237282ff",
+  "status": "Accepted",
+  "amount": "0"
+}
+
+== A. mock USDC balance change (base units)
+{
+  "poster": -1000000,
+  "worker": 995000
+}
+
+== B. worker silent: poster calls sic_refund before the deadline
+"Error: Function failed."
+
+== B. deadline passed: poster calls sic_refund
+{
+  "dryRun": false,
+  "taskId": "2",
+  "tx": "0x12c099accbdaae6ca7b27ecdc18589834397771e611f070dfb63d06ef4918a1e",
+  "status": "Refunded",
+  "amount": "0"
+}
+
+== B. mock USDC balance change (base units)
+{
+  "poster": 0,
+  "worker": 0
+}
+
+OK: a silent poster cannot keep the payment, and a silent worker cannot keep the escrow.
