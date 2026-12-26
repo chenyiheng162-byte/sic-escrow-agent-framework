@@ -1,0 +1,40 @@
+$ SIC_MAINNET=true python examples/read_mainnet.py
+chainId: 8453
+escrow: 0x6A156bB17046cb941B79AC7691b242163F98a472
+usdc: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+feeBps: 50
+nextTaskId: 12
+totalEscrowedUsdc: 0.000000
+writesEnabled: False
+signer: None
+
+11 tasks (id, status, USDC still in escrow, worker)
+   1  Accepted   0.000000  0xBeA03Ee7f9FbeA92B5443F3DEedeC2FB7E0c4615
+   2  Accepted   0.000000  0x93Be7f04DE2FD79379F910f598D13e16E5d8e867
+   3  Accepted   0.000000  0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1
+   4  Accepted   0.000000  0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1
+   5  Accepted   0.000000  0x226ea74D26E2aA98973Dc35ffE7E66fa2e3B2588
+   6  Accepted   0.000000  0x86d8A0AaB5538Fe023E17b9C500f9310CB7D893d
+   7  Accepted   0.000000  0xDadFaBCd87A5e98313d6DBC05958d7572d647f84
+   8  Accepted   0.000000  0x63f1f3C15bF85f6D6DD7097a1ddB81fCAB04F862
+   9  Accepted   0.000000  0x63f1f3C15bF85f6D6DD7097a1ddB81fCAB04F862
+  10  Accepted   0.000000  0x32fd13A34eAE6FD5da8CDA49388AdD84f2791226
+  11  Accepted   0.000000  0x32fd13A34eAE6FD5da8CDA49388AdD84f2791226
+
+sic_read_task 11
+{
+  "id": "11",
+  "poster": "0x160eB82D01495c0E5353d24C83a70B409af60285",
+  "worker": "0x32fd13A34eAE6FD5da8CDA49388AdD84f2791226",
+  "amount": "0",
+  "deadline": "1798247838",
+  "postedAt": "1798244240",
+  "submittedAt": "1798244243",
+  "feeBpsSnapshot": 50,
+  "status": 5,
+  "statusName": "Accepted",
+  "specHash": "0xbab85990afd611463ee05461370475350ca5faec3c918f25646d963768a7bb77",
+  "resultHash": "0xbf3b9660b2e19191ee1bfee11e28318a3255633ed92b4445e966acae8172ce03",
+  "disputeReasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "amountUsdc": "0.000000"
+}
